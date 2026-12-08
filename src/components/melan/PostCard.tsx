@@ -9,7 +9,7 @@ import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/auth";
 import { useMediaUrl } from "@/lib/media";
-import { spotifyEmbedUrl } from "@/lib/hashtags";
+import { DeezerAttachment } from "./DeezerMusic";
 import { Poll } from "@/components/melan/Poll";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FILTERS, isBoosted } from "@/lib/feed";
@@ -85,46 +85,6 @@ function AutoVideo({ src, style, className }: { src: string; style: React.CSSPro
     else { userPaused.current = true; v.pause(); }
   };
   return <video ref={ref} src={src} style={style} className={className} onClick={toggle} playsInline loop preload="metadata" />;
-}
-
-declare global {
-  interface Window { onSpotifyIframeApiReady?: (api: any) => void; __spotifyApi?: Promise<any> }
-}
-function spotifyApi(): Promise<any> {
-  if (!window.__spotifyApi) {
-    window.__spotifyApi = new Promise((resolve) => {
-      window.onSpotifyIframeApiReady = resolve;
-      const sc = document.createElement("script");
-      sc.src = "https://open.spotify.com/embed/iframe-api/v1";
-      sc.async = true;
-      document.body.appendChild(sc);
-    });
-  }
-  return window.__spotifyApi;
-}
-
-// Spotify player that starts in the middle of the screen and pauses when scrolled away.
-function AutoSpotify({ url }: { url: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    let ctrl: any;
-    let io: IntersectionObserver | undefined;
-    let dead = false;
-    const target = document.createElement("div");
-    el.appendChild(target);
-    spotifyApi().then((api) => {
-      if (dead) return;
-      api.createController(target, { uri: url, height: 80, width: "100%" }, (c: any) => {
-        ctrl = c;
-        io = new IntersectionObserver(([e]) => (e.isIntersecting ? c.resume() : c.pause()), { rootMargin: "-45% 0px -45% 0px" });
-        io.observe(el);
-      });
-    });
-    return () => { dead = true; io?.disconnect(); ctrl?.destroy?.(); el.innerHTML = ""; };
-  }, [url]);
-  return <div ref={box} className="h-20 w-full overflow-hidden rounded-xl" />;
 }
 
 function Content({ text }: { text: string }) {
@@ -262,7 +222,6 @@ export function PostCard({ post, vertical = false, openComments = false }: { pos
   const [optimistic, setOptimistic] = useState<boolean | null>(null);
   const isLiked = optimistic ?? liked;
   const likeCount = post.likes.length + (optimistic === null ? 0 : optimistic === liked ? 0 : optimistic ? 1 : -1);
-  const embed = spotifyEmbedUrl(post.spotify_url);
   const canDelete = user && (user.id === post.author_id || isAdmin);
   const collabIds = post.collaborators ?? [];
   const collabs = useCollabProfiles(collabIds).data ?? [];
@@ -363,7 +322,7 @@ export function PostCard({ post, vertical = false, openComments = false }: { pos
         {post.content && <Content text={post.content} />}
         {post.sticker && <Sticker value={post.sticker} className="h-32 w-32" saveable />}
         {post.kind === "poll" && <Poll postId={post.id} />}
-        {embed && <AutoSpotify url={embed.replace(/^https:\/\/open\.spotify\.com\/embed\/(\w+)\/([A-Za-z0-9]+).*$/, "spotify:$1:$2")} />}
+        <DeezerAttachment url={post.spotify_url} />
         <div className="flex items-center gap-5 text-muted-foreground">
           <button onClick={toggleLike} className="flex items-center gap-1.5" aria-label="Curtir">
             <Heart style={isLiked && post.author?.like_color ? { color: post.author.like_color, fill: post.author.like_color } : undefined} className={`h-6 w-6 transition ${isLiked ? "fill-melon text-melon" : ""}`} /> <span className="text-sm">{likeCount}</span>

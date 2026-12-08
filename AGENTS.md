@@ -13,3 +13,6 @@
 - Uploaded media lives in a private storage bucket; store object paths in rows and resolve them with `useMediaUrl` (signed URLs), because the workspace blocks public buckets.
 - Admin rights come only from `user_roles` (granted by DB trigger on verified email); admin actions run in server functions that re-check `has_role`.
 - Wyp AI calls go through server routes under `src/routes/api/` that verify the bearer token before calling the AI gateway.
+
+- Store Deezer track canonical URLs in the existing posts.spotify_url attachment slot; resolve fresh preview URLs through authenticated server functions to avoid schema changes and expiring audio links.
+- Deezer previews use a shared player that pauses off-center, when the tab hides, or another media player starts; browser autoplay restrictions retain manual play as a fallback.

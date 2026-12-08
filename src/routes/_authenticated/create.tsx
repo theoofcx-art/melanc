@@ -8,12 +8,15 @@ import { AppShell } from "@/components/melan/AppShell";
 import { useMe } from "@/lib/auth";
 import { Sticker, StickerPicker } from "@/components/melan/Stickers";
 import { uploadMedia } from "@/lib/media";
-import { extractHashtags, spotifyEmbedUrl } from "@/lib/hashtags";
+import { extractHashtags } from "@/lib/hashtags";
+import { Button } from "@/components/ui/button";
+import { DeezerPicker } from "@/components/melan/DeezerMusic";
+import { deezerTrackUrl, type DeezerTrack } from "@/lib/deezer";
 import { cleanPollOptions } from "@/lib/poll";
 import { BOOST_PRICE_PER_DAY, FILTERS, boostWhatsAppUrl } from "@/lib/feed";
 
 export const Route = createFileRoute("/_authenticated/create")({
-  head: () => ({ meta: [{ title: "Criar publicação — Melan" }, { name: "description", content: "Publique fotos, vídeos, carrosséis ou textos no Melan." }] }),
+  head: () => ({ meta: [{ title: "Criar publicação — Melan" }, { name: "description", content: "Publique fotos, vídeos, enquetes e músicas da Deezer na Melan." }, { property: "og:title", content: "Criar publicação — Melan" }, { property: "og:description", content: "Crie uma publicação e escolha sua música na Deezer." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Create,
 });
 
@@ -23,8 +26,8 @@ function Create() {
   const qc = useQueryClient();
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
-  const [spotify, setSpotify] = useState("");
-  const [showSpotify, setShowSpotify] = useState(false);
+  const [music, setMusic] = useState<DeezerTrack | null>(null);
+  const [showMusic, setShowMusic] = useState(false);
   const [link, setLink] = useState("");
   const [showLink, setShowLink] = useState(false);
   const [filter, setFilter] = useState("none");
@@ -44,7 +47,6 @@ function Create() {
     if (showPoll && opts.length < 2) return toast.error("A enquete precisa de pelo menos 2 opções");
     if (showPoll && !text.trim()) return toast.error("Escreva a pergunta da enquete");
     if (!text.trim() && files.length === 0 && !sticker) return toast.error("Escreva algo, adicione mídia ou uma figurinha");
-    if (spotify && !spotifyEmbedUrl(spotify)) return toast.error("Link do Spotify inválido");
     let linkUrl: string | null = null;
     if (link.trim()) {
       try {
@@ -76,7 +78,7 @@ function Create() {
         media_urls: paths,
         media_types: types,
         hashtags: extractHashtags(text),
-        spotify_url: spotify || null,
+        spotify_url: music ? deezerTrackUrl(music.id) : null,
         link_url: linkUrl,
         filter: filter === "none" ? null : filter,
         sticker,
@@ -130,8 +132,7 @@ function Create() {
             </div>
           </>
         )}
-        {showSpotify && <input value={spotify} onChange={(e) => setSpotify(e.target.value)} placeholder="Cole o link de uma música do Spotify" className="h-12 w-full rounded-2xl bg-card px-4 text-sm outline-none" />}
-        {spotifyEmbedUrl(spotify) && <iframe title="Spotify" src={spotifyEmbedUrl(spotify)!} className="h-20 w-full rounded-xl" />}
+        {(showMusic || music) && <DeezerPicker selected={music} onSelect={setMusic} />}
         {showLink && <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link do botão “Saiba mais” (ex: seusite.com)" className="h-12 w-full rounded-2xl bg-card px-4 text-sm outline-none" />}
         {showCollab && <input value={collabInput} onChange={(e) => setCollabInput(e.target.value)} placeholder="Colab: @usuario1 @usuario2 (até 5)" className="h-12 w-full rounded-2xl bg-card px-4 text-sm outline-none" />}
         {showPoll && (
@@ -152,7 +153,7 @@ function Create() {
             <ImagePlus className="h-4 w-4" /> Fotos / vídeos
             <input type="file" accept="image/*,video/*" multiple hidden onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 10))} />
           </label>
-          <button onClick={() => setShowSpotify((s) => !s)} className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm"><Music className="h-4 w-4" /> Spotify</button>
+          <Button type="button" variant="secondary" onClick={() => setShowMusic((s) => !s)} aria-expanded={showMusic} className="rounded-full"><Music /> Deezer</Button>
           <button onClick={() => setShowLink((s) => !s)} className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm"><Link2 className="h-4 w-4" /> Link</button>
           <StickerPicker onPick={setSticker} />
           <button onClick={() => setShowPoll((s) => !s)} className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm"><BarChart3 className="h-4 w-4" /> Enquete</button>
