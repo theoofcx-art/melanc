@@ -1,4 +1,5 @@
 # Ajustes da Melan
+- [x] Corrigir os 12 problemas selecionados: regras aplicadas, seis testes aprovados; feed, Wyp e bloqueios de acesso privado conferidos. Outros problemas não foram alterados.
 - [x] Remover emojis de Halloween das mensagens do app e do pacote de figurinhas.
 - [x] Separar o botão de excluir contas inativas e alterar o prazo para mais de 30 dias.
 - [ ] Trocar a logo e os ícones: aguardando o usuário enviar a nova imagem.

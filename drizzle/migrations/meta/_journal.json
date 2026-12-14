@@ -99,6 +99,13 @@
       "when": 1794877250504,
       "tag": "0013_lighten_read_rules_for_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797220241803,
+      "tag": "0014_protect_selected_social_access_and_wyp_history",
+      "breakpoints": true
     }
   ]
 }

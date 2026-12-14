@@ -1,5 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/lib/auth";
+
+export const MEDIA_URL_SECONDS = 300;
+export const MEDIA_REFRESH_MS = 240000;
 
 /** Shrink photos to max 800px wide WebP (q 0.7) before upload. GIFs/videos untouched. */
 export async function compressImage(file: File | Blob): Promise<Blob> {
@@ -32,14 +36,17 @@ export async function uploadMedia(userId: string, file: File | Blob, ext?: strin
 
 /** Resolve a stored path (or absolute URL) to a viewable URL. */
 export function useMediaUrl(path: string | null | undefined) {
+  const { user } = useSession();
   const { data } = useQuery({
-    queryKey: ["media-url", path],
+    queryKey: ["media-url", path, user?.id],
     enabled: !!path,
-    staleTime: 1000 * 60 * 50,
+    staleTime: MEDIA_REFRESH_MS,
+    gcTime: MEDIA_REFRESH_MS,
+    refetchInterval: MEDIA_REFRESH_MS,
     queryFn: async () => {
       if (!path) return null;
       if (/^(https?:|data:|blob:)/.test(path)) return path;
-      const { data, error } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24);
+      const { data, error } = await supabase.storage.from("media").createSignedUrl(path, MEDIA_URL_SECONDS);
       if (error) return null;
       return data.signedUrl;
     },

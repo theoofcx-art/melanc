@@ -17,3 +17,6 @@
 - Store Deezer track canonical URLs in the existing posts.spotify_url attachment slot; resolve fresh preview URLs through authenticated server functions to avoid schema changes and expiring audio links.
 - Deezer previews use a shared player that pauses off-center, when the tab hides, or another media player starts; browser autoplay restrictions retain manual play as a fallback.
 - Keep inactive-account deletion separate from full storage cleanup and authorize both through the existing admin role check, so admins can remove dormant accounts without deleting unrelated older posts.
+- Wyp text requests carry only a prompt and an owner-scoped server reply reference; persist assistant history on the server and never accept client-authored assistant turns.
+- Social reaction reads inherit their post's visibility, and media reads require an accessible attachment or ownership; private-account follows must remain scoped to participants or permitted viewers.
+- Signed media links expire quickly and refresh before expiration, with account-scoped caches, to limit access after permissions change.

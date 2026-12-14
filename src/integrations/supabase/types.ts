@@ -788,6 +788,36 @@ export type Database = {
         }
         Relationships: []
       }
+      wyp_replies: {
+        Row: {
+          created_at: string
+          history: NonNullable<Json>
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          history: NonNullable<Json>
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          history?: NonNullable<Json>
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wyp_replies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

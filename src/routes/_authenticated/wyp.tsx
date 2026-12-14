@@ -46,6 +46,7 @@ function Wyp() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [imageMode, setImageMode] = useState(false);
+  const replyId = useRef<string | undefined>(undefined);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Browser extensions may wrap this call and return a non-function value.
@@ -72,9 +73,11 @@ function Wyp() {
           if (j.b64_json) patchLast((m) => ({ ...m, image: `data:image/png;base64,${j.b64_json}`, content: type?.includes("completed") ? "Aqui está sua imagem 🍉" : "Gerando…" }));
         });
       } else {
-        const res = await fetch("/api/wyp", { method: "POST", headers, body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })) }) });
+        const res = await fetch("/api/wyp", { method: "POST", headers, body: JSON.stringify({ prompt, replyId: replyId.current }) });
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Erro");
         await readSSE(res, (j) => {
+          if (j.replyId) replyId.current = j.replyId;
+          if (j.error) patchLast((m) => ({ ...m, content: m.content || "⚠️ Não consegui responder agora." }));
           const delta = j.choices?.[0]?.delta?.content;
           if (delta) patchLast((m) => ({ ...m, content: m.content + delta }));
         });
