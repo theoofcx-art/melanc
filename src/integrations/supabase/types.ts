@@ -608,6 +608,22 @@ export type Database = {
           },
         ]
       }
+      site_settings: {
+        Row: {
+          id: boolean
+          maintenance_enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          maintenance_enabled?: boolean
+        }
+        Update: {
+          id?: boolean
+          maintenance_enabled?: boolean
+        }
+        Relationships: []
+      }
       status_likes: {
         Row: {
           created_at: string
@@ -838,6 +854,15 @@ export type Database = {
         Args: { _post_id: string; _usernames: string[] }
         Returns: number
       }
+      maintenance_access_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      maintenance_admin_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      set_site_maintenance: { Args: { _enabled: boolean }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

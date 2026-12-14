@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { MaintenanceGate } from "@/components/melan/MaintenanceGate";
 
 function NotFoundComponent() {
   return (
@@ -122,7 +123,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <MaintenanceGate><Outlet /></MaintenanceGate>
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

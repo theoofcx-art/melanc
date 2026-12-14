@@ -20,3 +20,6 @@
 - Wyp text requests carry only a prompt and an owner-scoped server reply reference; persist assistant history on the server and never accept client-authored assistant turns.
 - Social reaction reads inherit their post's visibility, and media reads require an accessible attachment or ownership; private-account follows must remain scoped to participants or permitted viewers.
 - Signed media links expire quickly and refresh before expiration, with account-scoped caches, to limit access after permissions change.
+- Maintenance is a persisted singleton setting with restrictive policies added to all application tables and media storage; keep existing privacy policies unchanged and extend the maintenance gate to new tables.
+- Enforce maintenance on API and server-function requests independently of the page screen; preserve the signed cleanup callback and require the designated verified admin plus a database role for bypass.
+- Keep administrative sign-in reachable during maintenance and reject activation until the designated verified admin exists, to prevent locking everyone out.

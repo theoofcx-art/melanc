@@ -25,7 +25,19 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+const maintenanceMiddleware = createMiddleware().server(async ({ next, request, pathname, handlerType }) => {
+  // The scheduled cleanup retains its own signature verification and must stay
+  // reachable; maintenance does not disable trusted infrastructure callbacks.
+  if (pathname === "/api/public/jobs/cleanup") return next();
+  if (handlerType === "serverFn" || pathname.startsWith("/api/")) {
+    const { maintenanceRequestFailure } = await import("@/lib/maintenance.server");
+    const failure = await maintenanceRequestFailure(request);
+    if (failure) return failure;
+  }
+  return next();
+});
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, maintenanceMiddleware],
 }));

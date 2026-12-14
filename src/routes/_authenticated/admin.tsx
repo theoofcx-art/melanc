@@ -12,6 +12,7 @@ import { useMe } from "@/lib/auth";
 import { adminBoostPost, adminDeleteUser, adminGiveFrame, adminSetMelsWinner, adminSetPassword, adminSetVerified } from "@/lib/admin.functions";
 import { FRAMES, type FrameKey } from "@/lib/frames";
 import { StoragePanel } from "@/components/melan/StoragePanel";
+import { MaintenancePanel } from "@/components/melan/MaintenancePanel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [
@@ -70,6 +71,7 @@ function Admin() {
     <AppShell>
       <div className="space-y-3 px-4">
         <h1 className="font-display text-2xl font-bold text-melon">Painel administrativo</h1>
+        <MaintenancePanel />
         <StoragePanel />
         <div className="grid grid-cols-2 rounded-full bg-secondary p-1 text-sm">
           <button onClick={() => setTab("users")} className={`rounded-full py-2 ${tab === "users" ? "bg-primary" : ""}`}>Contas ({users.data?.length ?? 0})</button>
