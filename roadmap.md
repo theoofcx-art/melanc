@@ -1,4 +1,5 @@
 # Ajustes da Melan
+- [x] Revisar somente a proteção de arquivos selecionada: autenticação obrigatória e proprietário real; validar arquivos próprios, compartilhados e bloqueados sem alterar outras regras.
 - [ ] Adicionar e testar manutenção com opção de ativar/desativar no painel, bloqueio de dados e acesso exclusivo da conta indicada.
 - [x] Corrigir os 12 problemas selecionados: regras aplicadas, seis testes aprovados; feed, Wyp e bloqueios de acesso privado conferidos. Outros problemas não foram alterados.
 - [x] Remover emojis de Halloween das mensagens do app e do pacote de figurinhas.
