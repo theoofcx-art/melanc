@@ -1,5 +1,5 @@
 // Storage cleanup shared by the admin button and the daily scheduled job.
-export const INACTIVE_DAYS = 14;
+export const INACTIVE_DAYS = 30;
 export const OLD_MEDIA_DAYS = 30;
 
 type Admin = any;
@@ -41,11 +41,13 @@ async function referencedPaths(admin: Admin) {
 
 async function inactiveUsers(admin: Admin) {
   const cutoff = Date.now() - INACTIVE_DAYS * 86400000;
-  const { data: roles } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+  const { data: roles, error: roleError } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+  if (roleError) throw new Error(roleError.message);
   const admins = new Set((roles ?? []).map((r: any) => r.user_id));
   const res: { id: string; email?: string }[] = [];
   for (let page = 1; ; page++) {
-    const { data } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(error.message);
     const users = data?.users ?? [];
     for (const u of users) {
       const last = new Date(u.last_sign_in_at ?? u.created_at).getTime();
@@ -73,14 +75,7 @@ export async function storageReport(admin: Admin) {
 }
 
 export async function runCleanup(admin: Admin) {
-  const inactive = await inactiveUsers(admin);
-  let deletedUsers = 0;
-  for (const u of inactive) {
-    const files = await listAll(admin, u.id);
-    if (files.length) await admin.storage.from("media").remove(files.map((f) => f.path));
-    const { error } = await admin.auth.admin.deleteUser(u.id);
-    if (!error) deletedUsers++;
-  }
+  const { deletedUsers } = await deleteInactiveAccounts(admin);
   // Old posts' media (>30 days) and expired statuses are removed with their rows.
   const old = new Date(Date.now() - OLD_MEDIA_DAYS * 86400000).toISOString();
   await admin.from("posts").delete().lt("created_at", old).neq("media_urls", "{}");
@@ -96,4 +91,20 @@ export async function runCleanup(admin: Admin) {
     freed += batch.reduce((s, f) => s + f.size, 0);
   }
   return { deletedUsers, deletedFiles: orphans.length, freedBytes: freed };
+}
+
+export async function deleteInactiveAccounts(admin: Admin) {
+  const inactive = await inactiveUsers(admin);
+  let deletedUsers = 0;
+  for (const u of inactive) {
+    const files = await listAll(admin, u.id);
+    if (files.length) {
+      const { error } = await admin.storage.from("media").remove(files.map((f) => f.path));
+      if (error) throw new Error(error.message);
+    }
+    const { error } = await admin.auth.admin.deleteUser(u.id);
+    if (error) throw new Error(error.message);
+    deletedUsers++;
+  }
+  return { deletedUsers };
 }

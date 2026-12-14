@@ -93,3 +93,12 @@ export const adminRunCleanup = createServerFn({ method: "POST" })
     const { runCleanup } = await import("@/lib/cleanup.server");
     return runCleanup(supabaseAdmin);
   });
+
+export const adminDeleteInactiveAccounts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { deleteInactiveAccounts } = await import("@/lib/cleanup.server");
+    return deleteInactiveAccounts(supabaseAdmin);
+  });

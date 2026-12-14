@@ -16,3 +16,4 @@
 
 - Store Deezer track canonical URLs in the existing posts.spotify_url attachment slot; resolve fresh preview URLs through authenticated server functions to avoid schema changes and expiring audio links.
 - Deezer previews use a shared player that pauses off-center, when the tab hides, or another media player starts; browser autoplay restrictions retain manual play as a fallback.
+- Keep inactive-account deletion separate from full storage cleanup and authorize both through the existing admin role check, so admins can remove dormant accounts without deleting unrelated older posts.

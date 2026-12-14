@@ -1,3 +1,9 @@
+# Ajustes da Melan
+- [x] Remover emojis de Halloween das mensagens do app e do pacote de figurinhas.
+- [x] Separar o botão de excluir contas inativas e alterar o prazo para mais de 30 dias.
+- [ ] Trocar a logo e os ícones: aguardando o usuário enviar a nova imagem.
+- [ ] Verificar a opção de contas inativas no painel com sessão de admin: a conta disponível não tem permissão administrativa; nenhum dado real foi apagado. Os testes do prazo de 30 dias e da proteção de admins passaram.
+
 # Deezer
 - [x] Trocar seleção Spotify por busca Deezer e anexar música ao post.
 - [x] Player com tocar/pausar e pausa ao sair do centro da tela.

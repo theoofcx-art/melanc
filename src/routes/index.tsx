@@ -27,7 +27,7 @@ function Index() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-8 px-6 text-center">
       <MelanLogo size="lg" />
-      <p className="max-w-xs text-muted-foreground">Fotos, vídeos, textos, figurinhas e a Wyp — tudo com sabor de melancia 🍉🦇</p>
+      <p className="max-w-xs text-muted-foreground">Fotos, vídeos, textos, figurinhas e a Wyp — tudo com sabor de melancia 🍉</p>
       <div className="flex w-full max-w-xs flex-col gap-3">
         <Link to="/auth" search={{ mode: "signup" }} className="rounded-full bg-melon py-3 font-semibold text-primary-foreground">Criar conta</Link>
         <Link to="/auth" search={{ mode: "signin" }} className="rounded-full bg-primary py-3 font-semibold text-primary-foreground">Entrar</Link>

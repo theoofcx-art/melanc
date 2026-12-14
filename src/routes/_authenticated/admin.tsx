@@ -14,7 +14,15 @@ import { FRAMES, type FrameKey } from "@/lib/frames";
 import { StoragePanel } from "@/components/melan/StoragePanel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — Melan" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Painel administrativo — Melan" },
+    { name: "description", content: "Gerencie contas, publicações e armazenamento da Melan." },
+    { property: "og:title", content: "Painel administrativo — Melan" },
+    { property: "og:description", content: "Administração de contas, publicações e armazenamento da Melan." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: Admin,
 });
 

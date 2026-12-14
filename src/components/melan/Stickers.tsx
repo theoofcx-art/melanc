@@ -7,7 +7,7 @@ import { uploadMedia, useMediaUrl } from "@/lib/media";
 import { useMe } from "@/lib/auth";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-export const BUILTIN_STICKERS = ["🍉", "🦇", "🎃", "👻", "🕸️", "🍬", "💀", "🌙", "🖤", "💚", "✨", "🫶", "😭", "🔥", "😈", "🍭"];
+export const BUILTIN_STICKERS = ["🍉", "🍬", "🌙", "🖤", "💚", "✨", "🫶", "😭", "🔥", "🍭"];
 
 /** Sticker value format: "emoji:🍉" or "img:<storage path>" */
 export function Sticker({ value, className = "h-24 w-24", saveable = false }: { value: string; className?: string; saveable?: boolean }) {
