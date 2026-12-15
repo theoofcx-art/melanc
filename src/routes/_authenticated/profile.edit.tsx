@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BADGES, FRAMES, FRAME_GROUPS, WINNER_COLORS, availableFrames, type BadgeKey, type FrameKey } from "@/lib/frames";
+import { BADGES, FRAME_GROUPS, WINNER_COLORS, type BadgeKey } from "@/lib/frames";
+import { useFrameCatalog, frameRequirement } from "@/lib/frame-catalog";
 import { shareLink } from "@/lib/share";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -12,7 +13,7 @@ import { useMe } from "@/lib/auth";
 import { uploadMedia, useMediaUrl } from "@/lib/media";
 
 export const Route = createFileRoute("/_authenticated/profile/edit")({
-  head: () => ({ meta: [{ title: "Editar perfil — Melan" }, { name: "description", content: "Altere banner, foto, nome, bio e privacidade." }] }),
+  head: () => ({ meta: [{ title: "Editar perfil — Melan" }, { name: "description", content: "Altere banner, foto, nome, bio e privacidade." }, { property: "og:title", content: "Editar perfil — Melan" }, { property: "og:description", content: "Personalize seu perfil e escolha sua moldura." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Edit,
 });
 
@@ -32,17 +33,12 @@ function Edit() {
     enabled: !!user,
     queryFn: async () => ((await supabase.from("user_frames").select("frame").eq("user_id", user!.id)).data ?? []).map((r) => r.frame),
   });
-  const followers = useQuery({
-    queryKey: ["follower-count", user?.id],
-    enabled: !!user,
-    queryFn: async () => (await supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", user!.id)).count ?? 0,
+  const catalog = useFrameCatalog();
+  const FRAMES = Object.fromEntries((catalog.data ?? []).map(f => [f.key, { label: f.name, how: frameRequirement(f), free: f.rule === "free", winner: f.rule === "winner", group: ({ free: "gratis", invite: "convite", winner: "mels", followers: "seguidores" } as Record<string, string>)[f.rule] ?? f.rule }]));
+  const eligibility = useQuery({ queryKey: ["unlocked-frames", user?.id, catalog.data], enabled: !!user && !!catalog.data,
+    queryFn: async () => { const { data, error } = await supabase.rpc("my_unlocked_frames"); if (error) throw error; return data ?? []; },
   });
-  const maxViews = useQuery({
-    queryKey: ["max-views", user?.id],
-    enabled: !!user,
-    queryFn: async () => (await supabase.from("posts").select("view_count").eq("author_id", user!.id).order("view_count", { ascending: false }).limit(1)).data?.[0]?.view_count ?? 0,
-  });
-  const can = availableFrames(owned.data ?? [], followers.data ?? 0, !!profile?.is_mels_winner, maxViews.data ?? 0);
+  const can = eligibility.data ?? [];
   const [refName, setRefName] = useState("");
   const [allFrames, setAllFrames] = useState(false);
   const claim = async () => {
@@ -52,7 +48,7 @@ function Edit() {
     toast.success("Moldura Arco-íris liberada para vocês dois! 🌈");
     qc.invalidateQueries();
   };
-  const wear = async (key: FrameKey | null) => {
+  const wear = async (key: string | null) => {
     if (!user) return;
     const { error } = await supabase.from("profiles").update({ frame: key }).eq("id", user.id);
     if (error) return toast.error(error.message);
@@ -130,7 +126,7 @@ function Edit() {
               </div>
             ))}
             <div className="grid grid-cols-2 gap-3">
-              {(["mels_onda", "mels_dragao"] as FrameKey[]).map((k) => (
+              {Object.keys(FRAMES).filter(k => FRAMES[k].winner).map((k) => (
                 <button key={k} onClick={() => wear(k)} className={`flex flex-col items-center gap-2 rounded-2xl p-3 ${profile.frame === k ? "bg-primary" : "bg-secondary"}`}>
                   <UserAvatar path={f.avatar_url} name={f.display_name} frame={k} className="h-14 w-14" />
                   <span className="text-xs">{FRAMES[k].label}</span>
@@ -152,6 +148,7 @@ function Edit() {
         </section>
         <section className="space-y-3 rounded-3xl bg-card p-4">
           <h2 className="font-display text-xl font-bold">Molduras</h2>
+          {(catalog.isError || eligibility.isError) && <p className="text-xs text-destructive">Não foi possível carregar as molduras. <button onClick={() => { catalog.refetch(); eligibility.refetch(); }}>Tentar novamente</button></p>}
           <div className="grid grid-cols-3 gap-3">
             <button onClick={() => wear(null)} className={`flex flex-col items-center gap-2 rounded-2xl p-3 ${!profile?.frame ? "bg-primary" : "bg-secondary"}`}>
               <UserAvatar path={f.avatar_url} name={f.display_name} className="h-14 w-14" />
@@ -159,7 +156,7 @@ function Edit() {
             </button>
           </div>
           {(() => { let shownCount = 0; return FRAME_GROUPS.map((g) => {
-            const keys = (Object.keys(FRAMES) as FrameKey[]).filter((k) => FRAMES[k].group === g.key).filter(() => allFrames || shownCount++ < 3);
+            const keys = Object.keys(FRAMES).filter((k) => FRAMES[k].group === g.key).filter(() => allFrames || shownCount++ < 3);
             if (!keys.length) return null;
             return (
               <div key={g.key} className="space-y-2">

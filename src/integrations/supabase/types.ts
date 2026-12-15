@@ -175,6 +175,37 @@ export type Database = {
           },
         ]
       }
+      frame_catalog: {
+        Row: {
+          active: boolean
+          created_at: string
+          image_path: string
+          key: string
+          name: string
+          rule: string
+          threshold: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          image_path: string
+          key: string
+          name: string
+          rule: string
+          threshold?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          image_path?: string
+          key?: string
+          name?: string
+          rule?: string
+          threshold?: number
+        }
+        Relationships: []
+      }
       likes: {
         Row: {
           created_at: string
@@ -843,6 +874,10 @@ export type Database = {
       can_view_post: { Args: { _post: string }; Returns: boolean }
       can_view_user: { Args: { _owner: string }; Returns: boolean }
       claim_referral: { Args: { _ref: string }; Returns: boolean }
+      frame_unlocked: {
+        Args: { _key: string; _user: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -861,6 +896,10 @@ export type Database = {
       maintenance_admin_allowed: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      my_unlocked_frames: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       set_site_maintenance: { Args: { _enabled: boolean }; Returns: boolean }
     }

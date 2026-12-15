@@ -24,3 +24,7 @@
 - Maintenance is a persisted singleton setting with restrictive policies added to all application tables and media storage; keep existing privacy policies unchanged and extend the maintenance gate to new tables.
 - Enforce maintenance on API and server-function requests independently of the page screen; preserve the signed cleanup callback and require the designated verified admin plus a database role for bypass.
 - Keep administrative sign-in reachable during maintenance and reject activation until the designated verified admin exists, to prevent locking everyone out.
+
+- The persisted frame_catalog is the runtime source of names, images and rules; avatars, gifting and profile selection consume it, and protect_frame enforces eligibility on the server. Preserve bundled frame keys for existing gifts.
+- Frame artwork is processed locally into centered transparent PNGs; keep PNG uploads uncompressed, signed and referenced during cleanup to preserve their alpha channel.
+- Manual old-post deletion is separate from account cleanup, uses a fixed strict 30-day cutoff and batches, and removes only attachment paths no longer referenced anywhere.

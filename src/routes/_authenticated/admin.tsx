@@ -10,7 +10,9 @@ import { AppShell } from "@/components/melan/AppShell";
 import { UserAvatar, Verified } from "@/components/melan/Avatar";
 import { useMe } from "@/lib/auth";
 import { adminBoostPost, adminDeleteUser, adminGiveFrame, adminSetMelsWinner, adminSetPassword, adminSetVerified } from "@/lib/admin.functions";
-import { FRAMES, type FrameKey } from "@/lib/frames";
+import { useFrameCatalog } from "@/lib/frame-catalog";
+import { FrameCatalogPanel, CatalogImage } from "@/components/melan/FrameCatalogPanel";
+import { OldPostsPanel } from "@/components/melan/OldPostsPanel";
 import { StoragePanel } from "@/components/melan/StoragePanel";
 import { MaintenancePanel } from "@/components/melan/MaintenancePanel";
 
@@ -33,6 +35,7 @@ function Admin() {
   const [tab, setTab] = useState<"users" | "posts">("users");
   const [q, setQ] = useState("");
   const [frameFor, setFrameFor] = useState<{ id: string; username: string } | null>(null);
+  const catalog = useFrameCatalog();
   const del = useServerFn(adminDeleteUser);
   const verify = useServerFn(adminSetVerified);
   const boost = useServerFn(adminBoostPost);
@@ -73,6 +76,8 @@ function Admin() {
         <h1 className="font-display text-2xl font-bold text-melon">Painel administrativo</h1>
         <MaintenancePanel />
         <StoragePanel />
+        <OldPostsPanel />
+        <FrameCatalogPanel />
         <div className="grid grid-cols-2 rounded-full bg-secondary p-1 text-sm">
           <button onClick={() => setTab("users")} className={`rounded-full py-2 ${tab === "users" ? "bg-primary" : ""}`}>Contas ({users.data?.length ?? 0})</button>
           <button onClick={() => setTab("posts")} className={`rounded-full py-2 ${tab === "posts" ? "bg-primary" : ""}`}>Publicações</button>
@@ -103,12 +108,13 @@ function Admin() {
           <DialogTitle>Molduras de @{frameFor?.username}</DialogTitle>
           <p className="text-xs text-muted-foreground">Toque para dar ou tirar.</p>
           <div className="grid grid-cols-3 gap-3">
-            {(Object.keys(FRAMES) as FrameKey[]).filter((k) => !FRAMES[k].winner).map((k) => {
+            {catalog.data?.map((f) => {
+              const k = f.key;
               const has = frames.data?.some((r) => r.user_id === frameFor?.id && r.frame === k);
               return (
                 <button key={k} onClick={() => frameFor && run(() => giveFrame({ data: { userId: frameFor.id, frame: k, give: !has } }), has ? "Moldura retirada" : "Moldura dada")} className={`flex flex-col items-center gap-1 rounded-2xl p-2 ${has ? "bg-melon text-primary-foreground" : "bg-secondary"}`}>
-                  <img src={FRAMES[k].url} alt="" className="h-14 w-14" />
-                  <span className="text-[11px]">{FRAMES[k].label}{has ? " ✓" : ""}</span>
+                  <CatalogImage path={f.image_path} />
+                  <span className="text-[11px]">{f.name}{has ? " ✓" : ""}</span>
                 </button>
               );
             })}

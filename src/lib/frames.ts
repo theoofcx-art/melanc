@@ -22,12 +22,14 @@ import ciano from "@/assets/frames/frame_ciano.png.asset.json";
 export type FrameKey = "melancia" | "estrelas" | "luz" | "galaxia" | "katseye" | "ciano" | "nyan" | "nuvem" | "neon" | "cereja" | "laco" | "ursinho" | "estrela_azul" | "rosa" | "folhas" | "melodia" | "patinho" | "boia" | "mels_onda" | "mels_dragao";
 /** Followers needed to unlock the cloud frame. */
 export const NUVEM_FOLLOWERS = 10;
-export type FrameGroup = "convite" | "gratis" | "seguidores" | "views" | "mels";
+export type FrameGroup = "convite" | "gratis" | "seguidores" | "views" | "likes" | "comments" | "mels";
 export const FRAME_GROUPS: { key: FrameGroup; label: string }[] = [
   { key: "convite", label: "Convidar amigos" },
   { key: "gratis", label: "Gratuitas" },
   { key: "seguidores", label: "Necessário seguidores" },
   { key: "views", label: "Necessário visualizações" },
+  { key: "likes", label: "Necessário curtidas" },
+  { key: "comments", label: "Necessário comentários" },
 ];
 type Frame = { label: string; url: string; free: boolean; how: string; group: FrameGroup; followers?: number; views?: number; winner?: boolean };
 const free = (label: string, url: string, how = "Grátis para todos"): Frame => ({ label, url, free: true, how, group: "gratis" });

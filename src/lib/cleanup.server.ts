@@ -7,7 +7,8 @@ type Admin = any;
 async function listAll(admin: Admin, prefix: string) {
   const out: { path: string; size: number; created: string }[] = [];
   for (let offset = 0; ; offset += 1000) {
-    const { data } = await admin.storage.from("media").list(prefix, { limit: 1000, offset });
+    const { data, error } = await admin.storage.from("media").list(prefix, { limit: 1000, offset });
+    if (error) throw new Error(error.message);
     if (!data?.length) break;
     for (const f of data) {
       const p = prefix ? `${prefix}/${f.name}` : f.name;
@@ -19,23 +20,34 @@ async function listAll(admin: Admin, prefix: string) {
   return out;
 }
 
+async function readAllReferences(admin: Admin, table: string, columns: string, order: string) {
+  const rows: any[] = [];
+  for (;;) {
+    const { data, error } = await admin.from(table).select(columns).order(order).range(rows.length, rows.length + 499);
+    if (error) throw new Error(error.message);
+    if (!data?.length) return rows;
+    rows.push(...data);
+  }
+}
 async function referencedPaths(admin: Admin) {
   const refs = new Set<string>();
-  const add = (v: unknown) => { if (typeof v === "string" && v) refs.add(v); };
-  const [posts, profiles, statuses, stickers, comments, messages] = await Promise.all([
-    admin.from("posts").select("media_urls,sticker"),
-    admin.from("profiles").select("avatar_url,banner_url"),
-    admin.from("statuses").select("media_path"),
-    admin.from("stickers").select("path"),
-    admin.from("comments").select("sticker"),
-    admin.from("messages").select("sticker"),
+  const add = (v: unknown) => { if (typeof v === "string" && v) refs.add(v.startsWith("img:") ? v.slice(4) : v); };
+  const [posts, profiles, statuses, stickers, comments, messages, frames] = await Promise.all([
+    readAllReferences(admin, "posts", "media_urls,sticker,id", "id"),
+    readAllReferences(admin, "profiles", "avatar_url,banner_url,id", "id"),
+    readAllReferences(admin, "statuses", "media_path,id", "id"),
+    readAllReferences(admin, "stickers", "path,id", "id"),
+    readAllReferences(admin, "comments", "sticker,id", "id"),
+    readAllReferences(admin, "messages", "sticker,id", "id"),
+    readAllReferences(admin, "frame_catalog", "image_path,key", "key"),
   ]);
-  posts.data?.forEach((r: any) => { r.media_urls?.forEach(add); add(r.sticker); });
-  profiles.data?.forEach((r: any) => { add(r.avatar_url); add(r.banner_url); });
-  statuses.data?.forEach((r: any) => add(r.media_path));
-  stickers.data?.forEach((r: any) => add(r.path));
-  comments.data?.forEach((r: any) => add(r.sticker));
-  messages.data?.forEach((r: any) => add(r.sticker));
+  posts.forEach((r: any) => { r.media_urls?.forEach(add); add(r.sticker); });
+  profiles.forEach((r: any) => { add(r.avatar_url); add(r.banner_url); });
+  statuses.forEach((r: any) => add(r.media_path));
+  stickers.forEach((r: any) => add(r.path));
+  comments.forEach((r: any) => add(r.sticker));
+  messages.forEach((r: any) => add(r.sticker));
+  frames.forEach((r: any) => add(r.image_path));
   return refs;
 }
 
@@ -107,4 +119,32 @@ export async function deleteInactiveAccounts(admin: Admin) {
     deletedUsers++;
   }
   return { deletedUsers };
+}
+
+/** Separate manual action: all post kinds older than 30 days, never accounts. */
+export async function deleteOldPosts(admin: Admin, now = Date.now()) {
+  const cutoff = new Date(now - 30 * 86400000).toISOString();
+  let deletedPosts = 0, deletedFiles = 0;
+  for (;;) {
+    const { data, error } = await admin.from("posts").select("id,media_urls,sticker").lt("created_at", cutoff).order("created_at").order("id").limit(100);
+    if (error) throw new Error(error.message);
+    if (!data?.length) break;
+    const paths = new Set<string>();
+    data.forEach((p: any) => { p.media_urls?.forEach((v: string) => paths.add(v)); if (p.sticker?.startsWith("img:")) paths.add(p.sticker.slice(4)); });
+    const { data: removed, error: deleteError } = await admin.from("posts").delete().in("id", data.map((p: any) => p.id)).lt("created_at", cutoff).select("id");
+    if (deleteError) throw new Error(deleteError.message);
+    if (!removed?.length) throw new Error("As publicações mudaram; atualize a contagem e tente novamente.");
+    deletedPosts += removed.length;
+    if (paths.size) {
+      const refs = await referencedPaths(admin);
+      const unused = [...paths].filter(p => !refs.has(p) && !/^(https?:|data:|blob:|\/)/.test(p));
+      for (let i = 0; i < unused.length; i += 100) {
+        const batch = unused.slice(i, i + 100);
+        const { error: mediaError } = await admin.storage.from("media").remove(batch);
+        if (mediaError) throw new Error(`${deletedPosts} publicações apagadas, mas alguns arquivos não puderam ser removidos. Use a limpeza de armazenamento.`);
+        deletedFiles += batch.length;
+      }
+    }
+  }
+  return { deletedPosts, deletedFiles };
 }

@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { FRAME_KEYS } from "@/lib/frames";
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -44,10 +43,12 @@ export const adminBoostPost = createServerFn({ method: "POST" })
 
 export const adminGiveFrame = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ userId: z.string().uuid(), frame: z.enum(FRAME_KEYS as [string, ...string[]]), give: z.boolean() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ userId: z.string().uuid(), frame: z.string().min(1).max(80), give: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: catalogFrame, error: catalogError } = await supabaseAdmin.from("frame_catalog").select("key").eq("key", data.frame).eq("active", true).maybeSingle();
+    if (catalogError || !catalogFrame) throw new Error("Moldura indisponível");
     const { error } = data.give
       ? await supabaseAdmin.from("user_frames").upsert({ user_id: data.userId, frame: data.frame }, { onConflict: "user_id,frame", ignoreDuplicates: true })
       : await supabaseAdmin.from("user_frames").delete().eq("user_id", data.userId).eq("frame", data.frame);

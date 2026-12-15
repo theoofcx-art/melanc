@@ -1,10 +1,13 @@
 import { useMediaUrl } from "@/lib/media";
-import { frameUrl } from "@/lib/frames";
+import { useFrameCatalog } from "@/lib/frame-catalog";
 import { BadgeCheck } from "lucide-react";
 
 export function UserAvatar({ path, name, className = "h-10 w-10", frame }: { path?: string | null; name?: string; className?: string; frame?: string | null }) {
   const url = useMediaUrl(path);
-  const f = frameUrl(frame);
+  const catalog = useFrameCatalog();
+  const framePath = catalog.data?.find(f => f.key === frame)?.image_path;
+  const signedFrame = useMediaUrl(framePath && !framePath.startsWith("/") ? framePath : null);
+  const f = framePath?.startsWith("/") ? framePath : signedFrame;
   const inner = url ? (
     <img src={url} alt={name ?? ""} className={`${className} shrink-0 rounded-full object-cover`} />
   ) : (

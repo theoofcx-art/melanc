@@ -120,6 +120,13 @@
       "when": 1797221265404,
       "tag": "0016_bind_media_reads_to_authenticated_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797296625123,
+      "tag": "0017_editable_frame_catalog",
+      "breakpoints": true
     }
   ]
 }
