@@ -30,6 +30,7 @@ export const FRAME_GROUPS: { key: FrameGroup; label: string }[] = [
   { key: "views", label: "Necessário visualizações" },
   { key: "likes", label: "Necessário curtidas" },
   { key: "comments", label: "Necessário comentários" },
+  { key: "mels", label: "Vencedor do Mels" },
 ];
 type Frame = { label: string; url: string; free: boolean; how: string; group: FrameGroup; followers?: number; views?: number; winner?: boolean };
 const free = (label: string, url: string, how = "Grátis para todos"): Frame => ({ label, url, free: true, how, group: "gratis" });

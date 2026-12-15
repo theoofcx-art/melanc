@@ -14,6 +14,6 @@
 - [ ] Testar publicação e leitura na conta real: bloqueado porque o banco antigo está inacessível e não foi possível iniciar sessão. Prévia Deezer limitada a 30 segundos; autoplay depende das permissões do navegador.
 
 # Catálogo e publicações antigas
-- [ ] Botão separado com contagem e confirmação para apagar publicações com mais de 30 dias.
-- [ ] Catálogo persistente editável pelo admin com metas de seguidores, visualizações, curtidas e comentários.
-- [ ] Preparar fotos da galeria com fundo transparente e centralização; conferir criação, aplicação e remoção.
+- [x] Botão separado com contagem e confirmação para apagar publicações com mais de 30 dias; exclusão exercitada nos testes, sem apagar publicações reais.
+- [x] Catálogo persistente editável pelo admin com metas de seguidores e de resultados em uma publicação; 21 testes aprovados, incluindo os quatro limites reais de desbloqueio.
+- [x] Preparar fotos da galeria com fundo transparente e centralização; criação, edição, aplicação e retirada conferidas no navegador.

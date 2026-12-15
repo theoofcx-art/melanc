@@ -136,7 +136,9 @@ export async function deleteOldPosts(admin: Admin, now = Date.now()) {
     if (!removed?.length) throw new Error("As publicações mudaram; atualize a contagem e tente novamente.");
     deletedPosts += removed.length;
     if (paths.size) {
-      const refs = await referencedPaths(admin);
+      const { data: referenced, error: referenceError } = await admin.rpc("referenced_media_paths", { _paths: [...paths] });
+      if (referenceError) throw new Error(`${deletedPosts} publicações apagadas; não foi possível verificar os arquivos compartilhados. Nenhum desses arquivos foi apagado.`);
+      const refs = new Set<string>(referenced ?? []);
       const unused = [...paths].filter(p => !refs.has(p) && !/^(https?:|data:|blob:|\/)/.test(p));
       for (let i = 0; i < unused.length; i += 100) {
         const batch = unused.slice(i, i + 100);

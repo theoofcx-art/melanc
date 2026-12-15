@@ -127,6 +127,20 @@
       "when": 1797296625123,
       "tag": "0017_editable_frame_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797296852898,
+      "tag": "0018_optimize_frame_catalog_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797296949014,
+      "tag": "0019_bounded_old_post_media_references",
+      "breakpoints": true
     }
   ]
 }

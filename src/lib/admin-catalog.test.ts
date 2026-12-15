@@ -31,3 +31,15 @@ describe("separate old post cleanup", () => {
     await expect(deleteOldPosts(admin)).rejects.toThrow("Offline"); expect(del).not.toHaveBeenCalled();
   });
 });
+describe("shared attachment cleanup", () => {
+  it("preserves an attachment still referenced elsewhere and removes only the unshared one", async () => {
+    const limit = vi.fn().mockResolvedValueOnce({ data: [{ id: "old", media_urls: ["owner/shared.png", "owner/unused.png"] }], error: null }).mockResolvedValueOnce({ data: [], error: null });
+    const selectDeleted = vi.fn().mockResolvedValue({ data: [{ id: "old" }], error: null });
+    const lt = vi.fn(() => ({ order: () => ({ order: () => ({ limit }) }), select: selectDeleted }));
+    const remove = vi.fn().mockResolvedValue({ error: null });
+    const admin = { from: () => ({ select: () => ({ lt }), delete: () => ({ in: () => ({ lt }) }) }), rpc: vi.fn().mockResolvedValue({ data: ["owner/shared.png"], error: null }), storage: { from: () => ({ remove }) } };
+    expect(await deleteOldPosts(admin)).toEqual({ deletedPosts: 1, deletedFiles: 1 });
+    expect(remove).toHaveBeenCalledWith(["owner/unused.png"]);
+    expect(admin.rpc).toHaveBeenCalledWith("referenced_media_paths", { _paths: ["owner/shared.png", "owner/unused.png"] });
+  });
+});

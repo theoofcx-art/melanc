@@ -901,6 +901,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      referenced_media_paths: { Args: { _paths: string[] }; Returns: string[] }
       set_site_maintenance: { Args: { _enabled: boolean }; Returns: boolean }
     }
     Enums: {

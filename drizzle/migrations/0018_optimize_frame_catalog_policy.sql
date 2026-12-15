@@ -1,0 +1,1 @@
+ALTER POLICY "members read frames" ON public.frame_catalog USING (active OR (SELECT public.has_role((SELECT auth.uid()),'admin'))); ALTER POLICY "maintenance gate" ON public.frame_catalog USING((SELECT public.maintenance_access_allowed())) WITH CHECK((SELECT public.maintenance_access_allowed()));
