@@ -870,6 +870,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_read_shared_media: { Args: { _path: string }; Returns: boolean }
       can_view_comment: { Args: { _comment: string }; Returns: boolean }
       can_view_post: { Args: { _post: string }; Returns: boolean }
       can_view_user: { Args: { _owner: string }; Returns: boolean }

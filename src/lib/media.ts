@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
+import { getSharedMediaUrl } from "./media.functions";
+import { MEDIA_REFRESH_MS, MEDIA_URL_SECONDS } from "./media-config";
 
-export const MEDIA_URL_SECONDS = 300;
-export const MEDIA_REFRESH_MS = 240000;
+export { MEDIA_REFRESH_MS, MEDIA_URL_SECONDS } from "./media-config";
 
 /** Shrink photos to max 800px wide WebP (q 0.7) before upload. GIFs/videos untouched. */
 export async function compressImage(file: File | Blob): Promise<Blob> {
@@ -46,9 +47,17 @@ export function useMediaUrl(path: string | null | undefined) {
     queryFn: async () => {
       if (!path) return null;
       if (/^(https?:|data:|blob:)/.test(path)) return path;
-      const { data, error } = await supabase.storage.from("media").createSignedUrl(path, MEDIA_URL_SECONDS);
-      if (error) return null;
-      return data.signedUrl;
+      if (!user) return null;
+      if (path.startsWith(`${user.id}/`)) {
+        const { data, error } = await supabase.storage.from("media").createSignedUrl(path, MEDIA_URL_SECONDS);
+        if (!error) return data.signedUrl;
+      }
+      try {
+        const { url } = await getSharedMediaUrl({ data: { path } });
+        return url;
+      } catch {
+        return null;
+      }
     },
   });
   return data ?? null;
